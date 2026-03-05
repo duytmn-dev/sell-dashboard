@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Quản Lý Mua Bán</title>
+  <style>
+    :root {
+      --bg-1: #f3efe7;
+      --bg-2: #dce7f5;
+      --card: #fffef9;
+      --text: #1d1f24;
+      --muted: #59606f;
+      --line: #d8dbe4;
+      --accent: #0a7a5c;
+      --accent-2: #0f5ea8;
+      --danger: #b52a2a;
+      --chip: #f0f5ff;
+      --shadow: 0 18px 40px rgba(15, 36, 64, 0.08);
+      --table-bg: #ffffff;
+      --thead-bg: #f4f6fb;
+      --thead-text: #324360;
+      --cell-line: #eceff5;
+      --input-bg: #ffffff;
+      --input-border: #ccd4e2;
+      --ghost-bg: #e4eaf4;
+      --ghost-text: #21344d;
+      --delete-bg: #fce0e0;
+      --delete-text: #9e1d1d;
+      --delete-border: #f4bcbc;
+    }
+
+    body.dark-theme {
+      --bg-1: #0f1724;
+      --bg-2: #1a2435;
+      --card: #1f2b3d;
+      --text: #e8eefb;
+      --muted: #aebbd3;
+      --line: #3a4863;
+      --accent: #37c18f;
+      --accent-2: #4ea3ff;
+      --danger: #ff7a7a;
+      --chip: #24344d;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      --table-bg: #182233;
+      --thead-bg: #223148;
+      --thead-text: #dbe7ff;
+      --cell-line: #2d3d58;
+      --input-bg: #1a2538;
+      --input-border: #4a5f83;
+      --ghost-bg: #2a3a54;
+      --ghost-text: #d8e4fb;
+      --delete-bg: #492e36;
+      --delete-text: #ffc6cf;
+      --delete-border: #805062;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Be Vietnam Pro", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 15%, rgba(15, 94, 168, 0.12), transparent 40%),
+        radial-gradient(circle at 88% 85%, rgba(10, 122, 92, 0.16), transparent 42%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      min-height: 100vh;
+      padding: 28px 18px 42px;
+    }
+
+    .wrap {
+      width: min(1200px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    .header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 16px 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.15rem, 2vw, 1.6rem);
+      letter-spacing: 0.01em;
+    }
+
+    .sub {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+    }
+
+    .label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .value {
+      font-size: 1.26rem;
+      font-weight: 700;
+    }
+
+    .value.positive { color: var(--accent); }
+    .value.negative { color: var(--danger); }
+
+    .sources {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .sources .chip {
+      border: 1px solid var(--line);
+      background: var(--chip);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.82rem;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(120deg, var(--accent), #0f916d);
+    }
+
+    button.alt {
+      background: linear-gradient(120deg, var(--accent-2), #2776c0);
+    }
+
+    button.ghost {
+      background: var(--ghost-bg);
+      color: var(--ghost-text);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+      background: var(--table-bg);
+    }
+
+    thead th {
+      background: var(--thead-bg);
+      font-size: 0.83rem;
+      color: var(--thead-text);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: center;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    tbody td {
+      border-bottom: 1px solid var(--cell-line);
+      padding: 7px 6px;
+      vertical-align: middle;
+    }
+
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      padding: 7px 8px;
+      font: inherit;
+      background: var(--input-bg);
+      color: var(--text);
+    }
+
+    select.status-select {
+      font-weight: 600;
+      border-width: 1.5px;
+    }
+
+    select.status-select.status-ton {
+      background: #ffe7e7;
+      border-color: #efb2b2;
+      color: #8a1414;
+    }
+
+    select.status-select.status-cho-nhan {
+      background: #c1caea;
+      border-color: #bcc8ff;
+      color: #2e3f92;
+    }
+
+    select.status-select.status-dang-giao {
+      background: #fff1cf;
+      border-color: #f0cf7c;
+      color: #8c6400;
+    }
+
+    select.status-select.status-da-giao {
+      background: #dcf6ea;
+      border-color: #9fddc3;
+      color: #0c6a43;
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent-2);
+    }
+
+    .center { text-align: center; }
+
+    .status {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .status-ton { background: #ffe7e7; color: #8a1414; }
+    .status-cho-nhan { background: #e8edff; color: #2e3f92; }
+    .status-dang-giao { background: #fff1cf; color: #8c6400; }
+    .status-da-giao { background: #dcf6ea; color: #0c6a43; }
+
+    .small { font-size: 0.78rem; color: var(--muted); }
+
+    .delete-btn {
+      background: var(--delete-bg);
+      color: var(--delete-text);
+      border: 1px solid var(--delete-border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 720px) {
+      body { padding: 15px 10px 28px; }
+      .header, .panel, .card { border-radius: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="header">
+      <h1>Dashboard Quản Lý Mua Bán</h1>
+      <div class="sub">Đánh dấu nguồn vốn bằng checkbox (thay cho dấu x). Nếu 1 sản phẩm chọn nhiều nguồn vốn, giá nhập sẽ chia đều cho các nguồn.</div>
+    </section>
+
+    <section class="summary" id="summaryCards"></section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <button id="addRowBtn">Thêm sản phẩm</button>
+        <button class="alt" id="saveBtn">Lưu vào trình duyệt</button>
+        <button class="ghost" id="resetBtn" type="button">Khôi phục dữ liệu mẫu</button>
+        <button class="ghost" id="themeToggleBtn" type="button">Bật dark mode</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 300px;">Sản phẩm</th>
+              <th style="width: 120px;">Giá</th>
+              <th class="center" style="width: 60px;">TPBank</th>
+              <th class="center" style="width: 60px;">SPay</th>
+              <th class="center" style="width: 60px;">Vốn</th>
+              <th class="center" style="width: 60px;">Nợ</th>
+              <th style="width: 140px;">Giá bán</th>
+              <th style="width: 180px;">Trạng thái</th>
+              <th style="width: 100px;">Lãi / SP</th>
+              <th style="width: 80px;">Xóa</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="small" style="margin-top: 10px;">Lãi / SP = Giá bán - Giá nhập. Nếu chưa có giá bán thì tính = 0.</div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "dashboard_mua_ban_v1";
+    const THEME_KEY = "dashboard_mua_ban_theme";
+
+    const defaultRows = [
+      { product: "DJI Osmo Action 6 Adventure combo + thẻ 128G", cost: 11704000, tpb: true, spay: false, von: false, no: false, sell: 12000000, status: "dang-giao" },
+      { product: "DJI Osmo Action 6 Adventure combo", cost: 11357500, tpb: false, spay: true, von: false, no: false, sell: 0, status: "ton" },
+      { product: "Camera DJI Osmo Pocket 3 Creator Combo", cost: 10164513, tpb: true, spay: false, von: false, no: false, sell: 11100000, status: "da-giao" },
+      { product: "Camera Hanh Dong DJI Osmo Action 5 Pro", cost: 8352400, tpb: true, spay: false, von: false, no: false, sell: 0, status: "ton" },
+      { product: "Camera Hanh Dong DJI Osmo Action 5 Pro", cost: 8352400, tpb: false, spay: false, von: true, no: false, sell: 0, status: "ton" },
+      { product: "Camera Hanh Dong DJI Osmo Action 5 Pro", cost: 8382800, tpb: true, spay: false, von: false, no: false, sell: 0, status: "ton" }
+    ];
+
+    let rows = loadRows();
+
+    const tbody = document.getElementById("tbody");
+    const summaryCards = document.getElementById("summaryCards");
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+
+    function loadRows() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultRows);
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : structuredClone(defaultRows);
+      } catch {
+        return structuredClone(defaultRows);
+      }
+    }
+
+    function isDarkTheme() {
+      return document.body.classList.contains("dark-theme");
+    }
+
+    function applyTheme(theme) {
+      const dark = theme === "dark";
+      document.body.classList.toggle("dark-theme", dark);
+      themeToggleBtn.textContent = dark ? "Tắt dark mode" : "Bật dark mode";
+    }
+
+    function loadTheme() {
+      const stored = localStorage.getItem(THEME_KEY);
+      if (stored === "dark" || stored === "light") {
+        applyTheme(stored);
+        return;
+      }
+      applyTheme("light");
+    }
+
+    function formatNumberVN(num) {
+      return Number(num || 0).toLocaleString("vi-VN");
+    }
+
+    function toVND(num) {
+      return formatNumberVN(num) + " đ";
+    }
+
+    function parseMoney(value) {
+      if (typeof value === "number") return value;
+      if (!value) return 0;
+      return Number(String(value).replace(/[^\d.-]/g, "")) || 0;
+    }
+
+    function getStatusLabel(status) {
+      if (status === "da-giao") return "Đã giao";
+      if (status === "dang-giao") return "Đang giao khách";
+      if (status === "cho-nhan") return "Chờ nhận";
+      return "Tồn";
+    }
+
+    function getStatusClass(status) {
+      if (status === "da-giao") return "status-da-giao";
+      if (status === "dang-giao") return "status-dang-giao";
+      if (status === "cho-nhan") return "status-cho-nhan";
+      return "status-ton";
+    }
+
+    function calc() {
+      const bySource = { TPBank: 0, SPay: 0, Von: 0, No: 0 };
+      let totalCost = 0;
+      let totalProfit = 0;
+
+      rows.forEach((r) => {
+        const cost = parseMoney(r.cost);
+        const sell = parseMoney(r.sell);
+        const selected = [r.tpb, r.spay, r.von, r.no].filter(Boolean).length;
+        const share = selected > 0 ? cost / selected : 0;
+
+        if (r.tpb) bySource.TPBank += share;
+        if (r.spay) bySource.SPay += share;
+        if (r.von) bySource.Von += share;
+        if (r.no) bySource.No += share;
+
+        totalCost += cost;
+        totalProfit += sell > 0 ? (sell - cost) : 0;
+      });
+
+      return { bySource, totalCost, totalProfit };
+    }
+
+    function renderSummary() {
+      const { bySource, totalCost, totalProfit } = calc();
+      summaryCards.innerHTML = "";
+
+      const cards = [
+        { label: "Tổng vốn đã chi", value: totalCost, className: "" },
+        { label: "Tổng lãi", value: totalProfit, className: totalProfit >= 0 ? "positive" : "negative" },
+        { label: "Vốn TPBank", value: bySource.TPBank, className: "" },
+        { label: "Vốn SPay", value: bySource.SPay, className: "" },
+        { label: "Vốn từ Vốn", value: bySource.Von, className: "" },
+        { label: "Vốn từ Nợ", value: bySource.No, className: "" }
+      ];
+
+      cards.forEach((c) => {
+        const el = document.createElement("article");
+        el.className = "card";
+        el.innerHTML = `
+          <div class="label">${c.label}</div>
+          <div class="value ${c.className}">${toVND(c.value)}</div>
+        `;
+        summaryCards.appendChild(el);
+      });
+    }
+
+    function renderTable() {
+      tbody.innerHTML = "";
+
+      rows.forEach((row, index) => {
+        const tr = document.createElement("tr");
+        const profit = parseMoney(row.sell) > 0 ? (parseMoney(row.sell) - parseMoney(row.cost)) : 0;
+
+        tr.innerHTML = `
+          <td><input type="text" data-key="product" data-index="${index}" value="${escapeHtml(row.product || "")}" /></td>
+          <td><input type="text" inputmode="numeric" data-money="1" data-key="cost" data-index="${index}" value="${formatNumberVN(Number(row.cost || 0))}" /></td>
+          <td class="center"><input type="checkbox" data-key="tpb" data-index="${index}" ${row.tpb ? "checked" : ""}></td>
+          <td class="center"><input type="checkbox" data-key="spay" data-index="${index}" ${row.spay ? "checked" : ""}></td>
+          <td class="center"><input type="checkbox" data-key="von" data-index="${index}" ${row.von ? "checked" : ""}></td>
+          <td class="center"><input type="checkbox" data-key="no" data-index="${index}" ${row.no ? "checked" : ""}></td>
+          <td><input type="text" inputmode="numeric" data-money="1" data-key="sell" data-index="${index}" value="${formatNumberVN(Number(row.sell || 0))}" /></td>
+          <td>
+            <select class="status-select ${getStatusClass(row.status)}" data-key="status" data-index="${index}">
+              <option value="ton" ${row.status === "ton" ? "selected" : ""}>Tồn</option>
+              <option value="cho-nhan" ${row.status === "cho-nhan" ? "selected" : ""}>Chờ nhận</option>
+              <option value="dang-giao" ${row.status === "dang-giao" ? "selected" : ""}>Đang giao khách</option>
+              <option value="da-giao" ${row.status === "da-giao" ? "selected" : ""}>Đã giao</option>
+            </select>
+          </td>
+          <td><span class="status ${profit >= 0 ? "status-da-giao" : "status-ton"}">${toVND(profit)}</span></td>
+          <td class="center"><button type="button" class="delete-btn" data-del="${index}">Xóa</button></td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function render() {
+      renderTable();
+      renderSummary();
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+    }
+
+    document.getElementById("addRowBtn").addEventListener("click", () => {
+      rows.push({
+        product: "",
+        cost: 0,
+        tpb: false,
+        spay: false,
+        von: false,
+        no: false,
+        sell: 0,
+        status: "ton"
+      });
+      render();
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      save();
+      alert("Đã lưu dữ liệu vào trình duyệt.");
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      rows = structuredClone(defaultRows);
+      save();
+      render();
+    });
+
+    themeToggleBtn.addEventListener("click", () => {
+      const nextTheme = isDarkTheme() ? "light" : "dark";
+      applyTheme(nextTheme);
+      localStorage.setItem(THEME_KEY, nextTheme);
+    });
+
+    tbody.addEventListener("input", (e) => {
+      const target = e.target;
+      const index = Number(target.dataset.index);
+      const key = target.dataset.key;
+      if (!Number.isInteger(index) || !key) return;
+
+      if (target.type === "checkbox") {
+        rows[index][key] = target.checked;
+      } else if (target.dataset.money === "1") {
+        rows[index][key] = parseMoney(target.value);
+      } else if (target.type === "number") {
+        rows[index][key] = Number(target.value || 0);
+      } else {
+        rows[index][key] = target.value;
+      }
+
+      renderSummary();
+    });
+
+    tbody.addEventListener("focusin", (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLInputElement)) return;
+      if (target.dataset.money !== "1") return;
+      target.value = String(parseMoney(target.value) || 0);
+      target.select();
+    });
+
+    tbody.addEventListener("focusout", (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLInputElement)) return;
+      if (target.dataset.money !== "1") return;
+      target.value = formatNumberVN(parseMoney(target.value));
+    });
+
+    tbody.addEventListener("change", (e) => {
+      const target = e.target;
+      const index = Number(target.dataset.index);
+      const key = target.dataset.key;
+      if (!Number.isInteger(index) || !key) return;
+
+      if (target.tagName === "SELECT") {
+        rows[index][key] = target.value;
+      }
+
+      render();
+    });
+
+    tbody.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-del]");
+      if (!btn) return;
+      const index = Number(btn.dataset.del);
+      if (!Number.isInteger(index)) return;
+
+      rows.splice(index, 1);
+      render();
+    });
+
+    loadTheme();
+    render();
+  </script>
+</body>
+</html>
